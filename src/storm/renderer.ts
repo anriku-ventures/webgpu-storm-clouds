@@ -559,13 +559,20 @@ export async function initHeroRenderer(
       },
       encoder: GPUCommandEncoder,
     ): GeneratedVolume => {
+      // Dawn can clear render attachments in place. On D3D12, padding each row of the calm
+      // RGBA texture would otherwise push the staging buffer past WebGPU's 256 MiB default.
+      const volumeUsage =
+        GPUTextureUsage.STORAGE_BINDING |
+        GPUTextureUsage.TEXTURE_BINDING |
+        GPUTextureUsage.RENDER_ATTACHMENT;
+
       // Base fields retain macro shape and erosion noise only until final density synthesis completes
       const baseTexture = device.createTexture({
         label: `${label} procedural base fields`,
         size,
         dimension: '3d',
         format: 'rgba8unorm',
-        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+        usage: volumeUsage,
       });
       textures.add(baseTexture);
 
@@ -581,7 +588,7 @@ export async function initHeroRenderer(
         size,
         dimension: '3d',
         format: densityStorageFormat,
-        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+        usage: volumeUsage,
       });
       textures.add(densityTexture);
 
