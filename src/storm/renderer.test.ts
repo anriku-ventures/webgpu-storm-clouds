@@ -132,6 +132,7 @@ test('a failed volume leaves no scene allocations when pending pipelines finish'
 
 function installVolumeDevice(outOfMemory = false) {
   const submitted: string[] = [];
+  const volumeTextures: GPUTextureDescriptor[] = [];
   const firstVolume = Promise.withResolvers<void>();
   const volumeComplete = Promise.withResolvers<void>();
   const scopes: GPUErrorFilter[] = [];
@@ -146,7 +147,10 @@ function installVolumeDevice(outOfMemory = false) {
       scopes.pop() === 'out-of-memory' && outOfMemory
         ? { message: 'Texture allocation failed' }
         : null,
-    createTexture: resource,
+    createTexture: (descriptor: GPUTextureDescriptor) => {
+      if (descriptor.dimension === '3d') volumeTextures.push(descriptor);
+      return resource();
+    },
     createBuffer: resource,
     createBindGroup: () => ({}),
     createShaderModule: () => ({ getCompilationInfo: async () => ({ messages: [] }) }),
@@ -174,9 +178,13 @@ function installVolumeDevice(outOfMemory = false) {
 
   const textureUsage = globalThis.GPUTextureUsage;
   const bufferUsage = globalThis.GPUBufferUsage;
-  Object.assign(globalThis, { GPUTextureUsage: {}, GPUBufferUsage: {} });
+  Object.assign(globalThis, {
+    GPUTextureUsage: { TEXTURE_BINDING: 4, STORAGE_BINDING: 8, RENDER_ATTACHMENT: 16 },
+    GPUBufferUsage: {},
+  });
   return {
     submitted,
+    volumeTextures,
     firstVolume,
     volumeComplete,
     scopes,
@@ -190,6 +198,25 @@ function installVolumeDevice(outOfMemory = false) {
     },
   };
 }
+
+test('Dawn can clear both calm cloud textures in place with RGBA density', async () => {
+  const { firstVolume, volumeTextures, cleanup } = installVolumeDevice();
+  const controller = new AbortController();
+  const initializing = initHeroRenderer(canvas, { visibility, signal: controller.signal });
+
+  try {
+    await firstVolume.promise;
+    expect(volumeTextures).toHaveLength(2);
+    for (const texture of volumeTextures) {
+      expect(texture.format).toBe('rgba8unorm');
+      expect(texture.usage & GPUTextureUsage.RENDER_ATTACHMENT).toBeTruthy();
+    }
+  } finally {
+    controller.abort();
+    cleanup();
+    await initializing;
+  }
+});
 
 test.each([true, false])(
   'a GPU allocation error stops submission with benchmark=%s',
