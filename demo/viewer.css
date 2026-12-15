@@ -205,6 +205,8 @@ body.viewer {
     padding: 16px 0 35vh;
     overflow-x: auto;
     font: 14px/1.64 var(--mono);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     tab-size: 2;
   }
   .shiki .line {
@@ -265,6 +267,24 @@ body.viewer {
     .tools {
       padding: 10px 16px 13px;
     }
+    .shiki .line {
+      --gutter: calc(4ch + 16px);
+      position: relative;
+      vertical-align: top;
+      width: 100%;
+      min-height: 1lh;
+      padding: 0 12px 0 calc(var(--gutter) + 12px + 4ch);
+      text-indent: -4ch;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .line > a {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--gutter);
+      padding-right: 8px;
+      text-indent: 0;
+    }
   }
   @media (max-width: 860px) {
     .project {
@@ -312,11 +332,6 @@ body.viewer {
     }
     .shiki {
       font-size: 12px;
-    }
-    .line > a {
-      width: 45px;
-      padding-right: 8px;
-      margin-right: 12px;
     }
     p {
       font-size: 14px;
