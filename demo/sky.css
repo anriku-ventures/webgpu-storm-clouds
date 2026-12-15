@@ -106,6 +106,7 @@ body.sky::before {
   appearance: none;
   margin: 0;
   width: 2.25rem;
+  height: auto;
   padding: 3px;
   color: white;
   border: 1px solid #ffffffa6;
