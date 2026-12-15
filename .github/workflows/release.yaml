@@ -1,0 +1,213 @@
+name: Check and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.package.outputs.digest }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the release tag
+        id: version
+        if: >-
+          github.event_name == 'push' && github.ref_type == 'tag' && github.repository ==
+          'anriku-ventures/webgpu-storm-clouds' && github.event.repository.private == false
+        run: |
+          version=$(jq -r .version package.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$version"
+          git merge-base --is-ancestor HEAD origin/main
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+      - uses: cachix/install-nix-action@v32.1.0
+      - name: Verify the Actions lockfile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run:
+          nix shell --no-update-lock-file --inputs-from path:. nixpkgs#gh-actions-lock --command
+          gh-actions-lock --verify
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version-file: package.json
+          no-cache: true
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run typecheck
+      - run: bun test
+      - name: Build the demo and npm package
+        id: package
+        run: |
+          bun run package
+          echo "digest=$(sha256sum build/webgpu-storm-clouds.tgz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Test the packaged imports outside the source tree
+        run: |
+          cd "$(mktemp -d)"
+          cp "$GITHUB_WORKSPACE/build/webgpu-storm-clouds.tgz" .
+          echo '{"type":"module","private":true,"dependencies":{"@anriku/webgpu-storm-clouds":"file:./webgpu-storm-clouds.tgz"}}' > package.json
+          bun install --ignore-scripts --no-save
+          cat > example.ts <<'EOF'
+          import { initHeroRenderer } from '@anriku/webgpu-storm-clouds';
+          if (typeof initHeroRenderer !== 'function') throw new Error('Missing renderer export');
+          export const start = (canvas: HTMLCanvasElement) => initHeroRenderer(canvas, { benchmark: false });
+          EOF
+          "$GITHUB_WORKSPACE/node_modules/.bin/tsc" --ignoreConfig --strict --module nodenext example.ts
+          node example.js
+          cat > source.ts <<'EOF'
+          import { initHeroRenderer } from '@anriku/webgpu-storm-clouds/source';
+          import { stormCloudShader } from '@anriku/webgpu-storm-clouds/shaders';
+          import { HERO_SHADER_SOURCE_NAMES } from '@anriku/webgpu-storm-clouds/shaders/assembly';
+          import { createCanvasSurface } from '@anriku/webgpu-storm-clouds/gpu/canvas';
+          import { createFrameLoop } from '@anriku/webgpu-storm-clouds/gpu/frame-loop';
+          import { getGpuRuntime } from '@anriku/webgpu-storm-clouds/gpu/runtime';
+          import { MAX_AVERAGE_FRAME_COST_MS } from '@anriku/webgpu-storm-clouds/policy';
+          import assert from 'node:assert/strict';
+          for (const fn of [initHeroRenderer, createCanvasSurface, createFrameLoop, getGpuRuntime]) {
+            assert.equal(typeof fn, 'function');
+          }
+          assert.ok(MAX_AVERAGE_FRAME_COST_MS > 0);
+          assert.ok(stormCloudShader.code.includes('fn fragment_main'));
+          const shaders = import.meta.resolve('@anriku/webgpu-storm-clouds/shaders');
+          for (const file of HERO_SHADER_SOURCE_NAMES) assert.ok(await Bun.file(new URL(file, shaders)).exists());
+          EOF
+          bun source.ts
+
+      - name: Upload the standalone demo
+        uses: actions/upload-artifact@v7.0.2
+        if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+        with:
+          path: dist/clouds.html
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload the browser module
+        uses: actions/upload-artifact@v7.0.2
+        if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+        with:
+          path: dist/clouds.js
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v7.0.2
+        if: steps.version.outputs.release == 'true' || github.event_name == 'workflow_dispatch'
+        with:
+          name: package
+          path: build/webgpu-storm-clouds.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+      - uses: actions/upload-pages-artifact@v5.0.0
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository ==
+          'anriku-ventures/webgpu-storm-clouds'
+        with:
+          path: dist
+
+  npm:
+    needs: check
+    if: >-
+      github.repository == 'anriku-ventures/webgpu-storm-clouds' && (needs.check.outputs.release ==
+      'true' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: package
+      - name: Verify the tested package
+        env:
+          DIGEST: ${{ needs.check.outputs.digest }}
+        run: echo "$DIGEST  webgpu-storm-clouds.tgz" | sha256sum --check
+      - name: Check the GitHub identity and rehearse publishing offline
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          url.searchParams.set('audience', 'npm:registry.npmjs.org');
+          const response = await fetch(url, {
+            headers: { Authorization: 'Bearer ' + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
+          });
+          if (!response.ok) throw new Error('GitHub OIDC request failed: ' + response.status);
+          const { value } = await response.json();
+          const claims = JSON.parse(Buffer.from(value.split('.')[1], 'base64url'));
+          assert.equal(claims.aud, 'npm:registry.npmjs.org');
+          assert.equal(claims.repository, process.env.GITHUB_REPOSITORY);
+          assert.equal(claims.workflow_ref, process.env.GITHUB_WORKFLOW_REF);
+          console.log('GitHub issued the expected identity for', claims.workflow_ref);
+          EOF
+          unset ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN
+          npm publish ./webgpu-storm-clouds.tgz --dry-run --offline --access public --ignore-scripts
+      - name: Publish to npm with provenance
+        if:
+          needs.check.outputs.release == 'true' && github.event_name == 'push' &&
+          github.event.repository.private == false
+        run: npm publish ./webgpu-storm-clouds.tgz --access public --ignore-scripts --provenance
+
+  release:
+    needs: [check, npm]
+    if: needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: clouds.*
+          merge-multiple: true
+      - name: Attach the demo and browser module to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run:
+          gh release create "$GITHUB_REF_NAME" clouds.html clouds.js --verify-tag --generate-notes
+
+  pages:
+    needs: check
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository ==
+      'anriku-ventures/webgpu-storm-clouds'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy demo and shader browser
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

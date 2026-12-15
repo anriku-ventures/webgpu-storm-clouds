@@ -1,0 +1,330 @@
+body.viewer {
+  color-scheme: dark;
+  --border: #29374a;
+  --faint: #a5bace;
+  --ink: #f2f7ff;
+  --mint: #95f0d1;
+  --mono: ui-monospace, 'DejaVu Sans Mono', monospace;
+  --side: 260px;
+  --top: 70px;
+  margin: 0;
+  color: var(--ink);
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  background: #0d141e;
+  & * {
+    box-sizing: border-box;
+  }
+  header {
+    height: var(--top);
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    gap: 16px;
+    background: #111d2b;
+    border-bottom: 1px solid var(--border);
+    z-index: 4;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  a:where(:not(.wordmark)):hover,
+  button:hover {
+    color: var(--mint);
+  }
+  a:focus-visible,
+  select:focus-visible,
+  button:focus-visible {
+    outline: 2px solid #97caff;
+    outline-offset: 3px;
+  }
+  .project {
+    border-left: 1px solid #42546a;
+    padding-left: 16px;
+    font:
+      24px/1 Georgia,
+      serif;
+    letter-spacing: -0.7px;
+  }
+  .version,
+  footer,
+  .count {
+    font: 12px var(--mono);
+    color: var(--faint);
+  }
+  .demo {
+    margin-left: auto;
+    font-weight: 550;
+    font-size: 14px;
+  }
+  header,
+  .tools {
+    white-space: nowrap;
+  }
+
+  .get,
+  button,
+  select,
+  .download {
+    font:
+      550 13px/1 system-ui,
+      sans-serif;
+    border: 1px solid #384b61;
+    border-radius: 7px;
+    min-height: 36px;
+    color: var(--ink);
+    background: #152233;
+    padding: 0 13px;
+    cursor: pointer;
+  }
+  .get,
+  .download {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    svg {
+      width: 17px;
+      height: 17px;
+    }
+    .ext {
+      font: 12px var(--mono);
+    }
+  }
+  select {
+    appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23f2f7ff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    @media (forced-colors: active) {
+      appearance: auto;
+      background-image: none;
+    }
+  }
+  aside {
+    position: fixed;
+    top: var(--top);
+    bottom: 0;
+    left: 0;
+    width: var(--side);
+    background: #101b28;
+    border-right: 1px solid var(--border);
+    overflow: auto;
+    padding: 20px 14px;
+    scrollbar-width: thin;
+  }
+  .poster {
+    display: block;
+    height: 95px;
+    background: #244367 url('../clouds.jxl') center/cover;
+    border-radius: 7px;
+    margin: 0 8px;
+  }
+  h2 {
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--faint);
+    font-size: 11px;
+    margin: 23px 10px 8px;
+  }
+  section a {
+    display: block;
+    color: #cad9e8;
+    padding: 7px 10px;
+    font: 12px/1.38 var(--mono);
+    border-radius: 5px;
+  }
+  section a:hover {
+    background: #1b2c3e;
+  }
+  section [aria-current] {
+    background: #1b373d;
+    color: var(--mint);
+  }
+  footer {
+    margin: 28px 10px 4px;
+  }
+  main {
+    margin-left: var(--side);
+  }
+  .info {
+    padding: 30px 34px 18px;
+  }
+  h1 {
+    font: 600 clamp(21px, 2.4vw, 32px)/1.3 var(--mono);
+    letter-spacing: -1px;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  p {
+    margin: 6px 0 0;
+    color: #b6cadd;
+  }
+  #mobile {
+    display: none;
+  }
+  .tools {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #0d141e;
+    padding: 10px 34px 16px;
+    position: sticky;
+    top: var(--top);
+    border-bottom: 1px solid var(--border);
+    z-index: 3;
+  }
+  #sections {
+    min-width: 0;
+    max-width: 45%;
+    background-color: #101d2e;
+  }
+  .count {
+    margin-left: 4px;
+  }
+  #copy {
+    margin-left: auto;
+    min-width: 76px;
+  }
+  .download {
+    background: var(--mint);
+    color: #082b2a;
+    border: none;
+  }
+  .download:hover {
+    background: #bef9e5;
+    color: #082b2a;
+  }
+  .shiki {
+    background: #0d141e !important;
+    margin: 0;
+    padding: 16px 0 35vh;
+    overflow-x: auto;
+    font: 14px/1.64 var(--mono);
+    tab-size: 2;
+  }
+  .shiki .line {
+    display: inline-block;
+    min-width: 100%;
+    width: max-content;
+    padding-right: 24px;
+    scroll-margin-top: calc(var(--top) + 77px);
+  }
+  .line:target {
+    background: #203c48;
+  }
+  .line:hover {
+    background-color: #192737;
+  }
+  .line > a {
+    display: inline-block;
+    text-align: right;
+    width: 67px;
+    padding-right: 18px;
+    margin-right: 20px;
+    color: #778fa9;
+    border-right: 1px solid #263549;
+    user-select: none;
+  }
+  .line > a::before {
+    content: attr(data-n);
+  }
+  .line:target > a,
+  .line > a:hover {
+    color: var(--mint);
+  }
+  .shiki span[style*='8B949E'] {
+    color: #a7bcd1 !important;
+  }
+  @media (max-width: 940px) {
+    & {
+      --side: 0px;
+      --top: 58px;
+    }
+    aside,
+    .version {
+      display: none;
+    }
+    #mobile {
+      display: block;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 32rem;
+    }
+    .info {
+      padding: 20px 16px 8px;
+    }
+    header {
+      padding: 0 16px;
+      gap: 12px;
+    }
+    .tools {
+      padding: 10px 16px 13px;
+    }
+  }
+  @media (max-width: 860px) {
+    .project {
+      display: none;
+    }
+  }
+  @media (max-width: 680px) {
+    .get span:not(.ext),
+    .count,
+    .download span:not(.ext) {
+      display: none;
+    }
+  }
+  @media (max-width: 610px) {
+    header {
+      gap: 10px;
+    }
+    .demo {
+      font-size: 13px;
+    }
+    .tools {
+      gap: 7px;
+    }
+    .get,
+    button,
+    .download {
+      padding: 0 10px;
+      gap: 5px;
+    }
+    select {
+      padding-left: 10px;
+    }
+    .get,
+    select,
+    button,
+    .download {
+      min-height: 40px;
+    }
+    #copy {
+      min-width: 55px;
+    }
+    #sections {
+      max-width: none;
+      flex: 1;
+    }
+    .shiki {
+      font-size: 12px;
+    }
+    .line > a {
+      width: 45px;
+      padding-right: 8px;
+      margin-right: 12px;
+    }
+    p {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 370px) {
+    .get .ext {
+      display: none;
+    }
+  }
+}

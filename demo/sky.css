@@ -1,0 +1,322 @@
+@font-face {
+  font-family: 'Anriku Sans Wordmark';
+  src: url('./fonts/anriku-sans-wordmark-extrabold.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+.wordmark {
+  justify-self: start;
+  font:
+    800 1.75rem/1 'Anriku Sans Wordmark',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+
+body.sky {
+  --edge: clamp(1.25rem, 4vw, 4rem);
+  margin: 0;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(1.5rem, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+    max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+  gap: 2rem;
+  color: white;
+  font:
+    500 0.9375rem/1.35 system-ui,
+    sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 108%, #ffffff80, transparent 58%),
+    linear-gradient(#789abd, #cadeec);
+}
+
+canvas,
+body.sky::after,
+body.sky::before {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+canvas,
+body.sky::after {
+  z-index: -2;
+  opacity: 0;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 1s ease-in-out;
+  }
+}
+
+body.sky::after {
+  content: '';
+  background: #52779c url('./sky.jxl') 76% center / cover no-repeat;
+}
+
+body.sky:is([data-state='live'], [data-state='paused']) canvas,
+body.sky[data-state='still']::after {
+  opacity: 1;
+}
+
+@media (scripting: none) {
+  body.sky::after {
+    opacity: 1;
+  }
+}
+
+body.sky::before {
+  content: '';
+  background: linear-gradient(#071c38b8, transparent 24%, transparent 46%, #061b36ed);
+}
+
+.sky main,
+.controls,
+.speed-check,
+.sky button,
+.sky a,
+.sky p {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sky header {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0 1.75rem;
+}
+
+.sky header > a:last-child {
+  grid-column: -2;
+  justify-self: end;
+}
+
+.speed-check {
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+#check {
+  appearance: none;
+  margin: 0;
+  width: 2.25rem;
+  padding: 3px;
+  color: white;
+  border: 1px solid #ffffffa6;
+  border-radius: 2rem;
+  background: #10264066;
+  cursor: inherit;
+}
+
+#check::before {
+  content: '';
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+#check:checked {
+  background: white;
+  color: #172d47;
+}
+
+#check:checked::before {
+  margin-left: auto;
+}
+
+@media (forced-colors: active) {
+  #check {
+    appearance: auto;
+  }
+}
+
+@media (max-width: 32rem) {
+  .sky header {
+    grid-template-columns: 1fr auto;
+    column-gap: 0.5rem;
+  }
+
+  .speed-check {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-self: end;
+  }
+}
+
+.sky main {
+  justify-content: space-between;
+}
+
+.sky main {
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.sky a {
+  min-height: 2.75rem;
+  text-decoration: none;
+  color: inherit;
+  gap: 0.35rem;
+}
+
+.sky a:not(.wordmark):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+svg:not([fill]) {
+  fill: none;
+  stroke: currentColor;
+}
+
+.sky p {
+  margin: 0 0 0.75rem;
+  font:
+    0.75rem/1.5 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.sky p::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+[data-state='live'] p::before {
+  background: #85ffcf;
+  box-shadow: 0 0 0.9rem #85ffcf99;
+}
+
+#fps:not(:empty) {
+  border-left: 1px solid #ffffff80;
+  padding-left: 0.7rem;
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem clamp(1rem, 3vw, 2rem);
+  margin: 1.25rem 0 0;
+  font:
+    0.875rem/1.4 ui-monospace,
+    monospace;
+}
+
+dt {
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+dd {
+  margin: 0.2rem 0 0;
+}
+
+dd[data-slow] {
+  color: #ffcd9d;
+  font-weight: bold;
+}
+
+.sky h1 {
+  margin: 0;
+  font:
+    400 clamp(2.4rem, min(9vw - 1.75rem, 12vh), 6.5rem) / 1 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+
+.sky h1 em {
+  white-space: nowrap;
+}
+
+.sky button {
+  background: rgb(10 31 56 / 36%);
+  color: inherit;
+  font: inherit;
+  border: 1px solid #ffffff85;
+  border-radius: 3rem;
+  min-width: 3rem;
+  min-height: 3rem;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#shuffle {
+  padding: 0.65rem 1.25rem;
+}
+
+.sky button:hover {
+  background: white;
+  color: #172d47;
+}
+
+:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 5px #172d47;
+}
+
+.sky [hidden],
+[data-state='paused'] .pause,
+body:not([data-state='paused']) .play,
+:fullscreen .expand,
+:root:not(:fullscreen) .collapse {
+  display: none;
+}
+
+:fullscreen body[data-idle]:not(:has(:focus-visible)) {
+  cursor: none;
+
+  &::before,
+  header,
+  main {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 36rem) {
+  body.sky::before {
+    background: linear-gradient(#071c38b8, transparent 20%, transparent 35%, #061b36ed);
+  }
+
+  .sky main {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-height: 28rem) {
+  dl {
+    margin-top: 0.6rem;
+  }
+
+  body.sky::before {
+    background: linear-gradient(#071c38bf, transparent 32%, #061b3699 55%, #061b36ed);
+  }
+}

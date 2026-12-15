@@ -1,0 +1,51 @@
+{
+  "name": "@anriku/webgpu-storm-clouds",
+  "version": "1.0.0",
+  "private": true,
+  "description": "How we use WebGPU and WGSL to draw the clouds and lightning on anriku.com.",
+  "keywords": [
+    "canvas",
+    "clouds",
+    "lightning",
+    "storm",
+    "volumetric",
+    "webgpu",
+    "wgsl"
+  ],
+  "homepage": "https://anriku.com",
+  "license": "MIT",
+  "author": "Anriku Ventures OÜ (https://anriku.com)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anriku-ventures/webgpu-storm-clouds.git"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/storm/renderer.ts",
+    "./source": "./src/storm/renderer.ts",
+    "./policy": "./src/storm/policy.ts",
+    "./gpu/canvas": "./src/gpu/canvas.ts",
+    "./gpu/frame-loop": "./src/gpu/frame-loop.ts",
+    "./gpu/runtime": "./src/gpu/runtime.ts",
+    "./shaders": "./src/storm/shaders/index.ts",
+    "./shaders/assembly": "./src/storm/shaders/assembly.ts"
+  },
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "build:demo": "bun run build",
+    "demo": "bun scripts/demo.ts",
+    "package": "bun run build && bun scripts/package.ts",
+    "typecheck": "bun check -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@shikijs/core": "4.6.0",
+    "@shikijs/engine-javascript": "4.6.0",
+    "@shikijs/langs": "4.6.0",
+    "@shikijs/themes": "4.6.0",
+    "@types/bun": "1.4.5",
+    "@webgpu/types": "^0.1.74",
+    "typack": "0.3.0",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "bun@1.4.5"
+}

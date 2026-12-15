@@ -1,0 +1,13 @@
+name: Development
+description: Report issues and propose changes
+
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+
+  - type: textarea
+    id: desired-outcome
+    attributes:
+      label: Desired outcome

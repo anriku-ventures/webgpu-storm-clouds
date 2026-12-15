@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#172d47" />
+    <title>WebGPU storm clouds · Anriku</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./sky.css" />
+    <link rel="stylesheet" href="./viewer.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body class="sky">
+    <canvas aria-hidden="true"></canvas>
+    <header>
+      <a class="wordmark" href="https://anriku.com">Anriku.com</a>
+      <label class="speed-check" title="Check how fast your GPU draws this sky" hidden>
+        <input id="check" type="checkbox" role="switch" checked />
+        Speed check
+      </label>
+      <a href="?shader=storm-cloud">
+        View WGSL
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" /></svg>
+      </a>
+    </header>
+    <main>
+      <div>
+        <p><span role="status">Still image</span><span id="fps"></span></p>
+        <h1>WebGPU <em>storm clouds</em></h1>
+        <dl id="benchmark" aria-label="Startup check, average time per frame" hidden>
+          <div>
+            <dt>Quiet</dt>
+            <dd id="quiet">…</dd>
+          </div>
+          <div>
+            <dt>Lightning</dt>
+            <dd id="lightning">…</dd>
+          </div>
+          <div>
+            <dt>Limit</dt>
+            <dd id="limit"></dd>
+          </div>
+        </dl>
+        <dl id="timings" aria-label="Live frame timings" hidden>
+          <div title="Average time between frames submitted in the last half second">
+            <dt>Frame avg</dt>
+            <dd id="average">…</dd>
+          </div>
+          <div title="Longest gap between frames submitted in the last half second">
+            <dt>Slowest</dt>
+            <dd id="slowest">…</dd>
+          </div>
+          <div title="How long we waited for the GPU to finish the work in its queue">
+            <dt>Queue wait</dt>
+            <dd id="wait">…</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="controls">
+        <button id="playback" aria-label="Pause" title="Pause" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none">
+            <path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z" />
+            <path class="play" d="M7 4 20 12 7 20z" />
+          </svg>
+        </button>
+        <button id="shuffle" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.4 5-3.3M14 9.3C15.5 7.4 17 6 19 6h2m-3-3 3 3-3 3"
+            />
+          </svg>
+          New sky
+        </button>
+        <button id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+            <path class="collapse" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5" />
+          </svg>
+        </button>
+      </div>
+    </main>
+    <template id="viewer">
+      <header>
+        <a class="wordmark" href="https://anriku.com">Anriku.com</a>
+        <a class="project" href="?">WebGPU <i>storm clouds</i></a>
+        <a class="version" href="https://github.com/anriku-ventures/webgpu-storm-clouds"></a>
+        <a class="demo" href="?">Open demo ↗</a>
+        <a
+          class="get"
+          href="?"
+          download="clouds.html"
+          aria-label="Download the complete demo (.html)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#download-icon" /></svg>
+          <span>Download the complete demo</span> <span class="ext">.html</span>
+        </a>
+      </header>
+      <aside aria-label="Shader modules">
+        <a href="?" class="poster" aria-label="Open the WebGPU storm clouds demo"></a>
+        <nav></nav>
+        <footer>
+          <a href="https://github.com/anriku-ventures/webgpu-storm-clouds">GitHub</a> ·
+          <a href="https://anriku.com">anriku.com</a>
+        </footer>
+      </aside>
+      <main>
+        <div class="info">
+          <select id="mobile" aria-label="Choose a shader"></select>
+          <h1></h1>
+          <p></p>
+        </div>
+        <div class="tools">
+          <select id="sections" aria-label="Jump to a source file">
+            <option value="">Jump to source</option>
+          </select>
+          <span class="count"></span>
+          <button id="copy">Copy</button>
+          <a class="download" aria-label="Download this shader (.wgsl)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                id="download-icon"
+                d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"
+              />
+            </svg>
+            <span>Download this shader</span> <span class="ext">.wgsl</span>
+          </a>
+        </div>
+        <div class="listing"></div>
+      </main>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+This distribution contains Roboto 3.016 font software and modified font
+families derived from Roboto 3.016 ExtraBold.
+
+Roboto may be distributed as upright and italic variable fonts in TrueType,
+CFF OpenType, WOFF2, and content-derived web-subset formats.
+
+The modified font software may be distributed as:
+  - Anriku Sans, containing the complete modified character set
+  - Anriku Sans Wordmark, containing the reduced Anriku wordmark character set
+  - Anriku Sans U, containing only the modified lowercase "u" logo glyph
+  - TrueType, CFF OpenType, WOFF2, and subsetted forms
+
+Modifications by Anriku Ventures OÜ (2025-present):
+  - Reworked the lowercase "u" as the Anriku logo variant
+  - Renamed the modified font families
+  - Pinned unused variation axes and subset web fonts to required characters
+  - Produced static, converted, wordmark, logo-glyph, and web-subsetted versions
+
+Copyright 2011 The Roboto Project Authors
+(https://github.com/googlefonts/roboto-classic)
+
+Modifications copyright 2025-present Anriku Ventures OÜ.
+
+All original and modified font software is licensed under the SIL Open Font
+License, Version 1.1. See OFL.txt distributed with this notice.
