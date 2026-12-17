@@ -1,10 +1,10 @@
-import { initHeroRenderer, type HeroRendererOptions } from '@anriku/webgpu-storm-clouds';
-import { createFrameLoopVisibility } from '@anriku/webgpu-storm-clouds/gpu/frame-loop';
-import { getGpuRuntime } from '@anriku/webgpu-storm-clouds/gpu/runtime';
+import { initHeroRenderer, type HeroRendererOptions } from '@anriku-ventures/webgpu-storm-clouds';
+import { createFrameLoopVisibility } from '@anriku-ventures/webgpu-storm-clouds/gpu/frame-loop';
+import { getGpuRuntime } from '@anriku-ventures/webgpu-storm-clouds/gpu/runtime';
 import {
   MAX_AVERAGE_FRAME_COST_MS,
   type HeroFallbackReason,
-} from '@anriku/webgpu-storm-clouds/policy';
+} from '@anriku-ventures/webgpu-storm-clouds/policy';
 
 const canvas = document.querySelector('canvas')!;
 const status = document.querySelector<HTMLElement>('[role="status"]')!;

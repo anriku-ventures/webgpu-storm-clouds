@@ -1,9 +1,9 @@
-import * as shaders from '@anriku/webgpu-storm-clouds/shaders';
+import * as shaders from '@anriku-ventures/webgpu-storm-clouds/shaders';
 import {
   DENSITY_STORAGE_FORMATS,
   HERO_SHADER_KINDS,
   HERO_STATIC_SHADER_DEFINITIONS,
-} from '@anriku/webgpu-storm-clouds/shaders/assembly';
+} from '@anriku-ventures/webgpu-storm-clouds/shaders/assembly';
 
 const descriptions = {
   'hero/storm-cloud': 'Traces light through the storm cloud and draws each fork of lightning.',
