@@ -241,8 +241,24 @@ jobs:
     timeout-minutes: 5
     permissions:
       artifact-metadata: write
+      attestations: write
       contents: read
+      id-token: write
     steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: package
+
+      - name: Verify the tested package
+        env:
+          DIGEST: ${{ needs.check.outputs.digest }}
+        run: sha256sum --check <<< "$DIGEST  webgpu-storm-clouds.tgz"
+
+      # GitHub only accepts the record below for a package it has an attestation for
+      - uses: actions/attest@v4.2.2
+        with:
+          subject-path: webgpu-storm-clouds.tgz
+
       - name: Record the npm release under Linked artifacts
         env:
           GH_TOKEN: ${{ github.token }}
@@ -251,14 +267,14 @@ jobs:
           package=@anriku-ventures/webgpu-storm-clouds
           version=${GITHUB_REF_NAME#v}
 
-          # npm holds the provenance, so we name the repo ourselves
           gh api -X POST "orgs/$GITHUB_REPOSITORY_OWNER/artifacts/metadata/storage-record" \
             -f name="$package" \
             -f version="$version" \
             -f digest="sha256:$DIGEST" \
-            -f registry_url=https://registry.npmjs.org \
-            -f artifact_url="https://registry.npmjs.org/$package/-/webgpu-storm-clouds-$version.tgz" \
-            -f github_repository="${GITHUB_REPOSITORY#*/}"
+            -f registry_url=https://registry.npmjs.org/ \
+            -f artifact_url="https://www.npmjs.com/package/$package/v/$version" \
+            -f github_repository="${GITHUB_REPOSITORY#*/}" \
+            -f status=active
 
   release:
     needs: [check, npm]
