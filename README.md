@@ -120,20 +120,24 @@ If you have Node.js and npm, you can run [Bun](https://bun.com) through `npx` wi
 globally. From the repository root, install the dependencies and start the demo.
 
 ```sh
-npx bun@latest install --frozen-lockfile
-npx bun@latest run demo
+npx --allow-scripts=bun bun@latest install --frozen-lockfile
+npx --allow-scripts=bun bun@latest run demo
 ```
 
 Open the local URL Bun prints. If you only want the standalone files, run this in place of the
 second command.
 
 ```sh
-npx bun@latest run build
+npx --allow-scripts=bun bun@latest run build
 ```
 
 The build writes `clouds.html`, `clouds.js` and a separate `.wgsl` file for each shader to `dist/`.
 
-If you already have Bun installed or use `nix develop path:.`, replace `npx bun@latest` with `bun`.
+npm 12 skips Bun's install script unless you allow it, which is what `--allow-scripts=bun` does.
+Older versions of npm don't need the flag, and some warn that they don't know it.
+
+If you already have Bun installed or use `nix develop path:.`, replace
+`npx --allow-scripts=bun bun@latest` with `bun`.
 
 ## License
 
