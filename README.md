@@ -1,6 +1,6 @@
 # WebGPU storm clouds
 
-[![npm version](https://img.shields.io/npm/v/@anriku/webgpu-storm-clouds?logo=npm)](https://www.npmjs.com/package/@anriku/webgpu-storm-clouds)
+[![npm version](https://img.shields.io/npm/v/@anriku-ventures/webgpu-storm-clouds?logo=npm)](https://www.npmjs.com/package/@anriku-ventures/webgpu-storm-clouds)
 
 When we started [Anriku](https://anriku.com), we expected to spend a fair bit of time working with
 Google Cloud. We underestimated how much time we'd spend on the other kind.
@@ -74,13 +74,13 @@ Call `clouds?.destroy()` when you remove the canvas.
 ### With npm
 
 ```sh
-npm install @anriku/webgpu-storm-clouds
+npm install @anriku-ventures/webgpu-storm-clouds
 ```
 
 The package includes the shaders and TypeScript definitions. You don't need a WGSL loader.
 
 ```js
-import { initHeroRenderer } from '@anriku/webgpu-storm-clouds';
+import { initHeroRenderer } from '@anriku-ventures/webgpu-storm-clouds';
 
 const clouds = await initHeroRenderer(document.querySelector('canvas'));
 ```
@@ -92,7 +92,7 @@ original TypeScript and WGSL files. If your build handles TypeScript and loads `
 text, import `/source`.
 
 ```ts
-import { initHeroRenderer } from '@anriku/webgpu-storm-clouds/source';
+import { initHeroRenderer } from '@anriku-ventures/webgpu-storm-clouds/source';
 ```
 
 Use `/shaders/assembly` to assemble the shaders yourself. The canvas, animation loop and WebGPU

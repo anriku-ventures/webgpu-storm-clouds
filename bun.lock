@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@anriku/webgpu-storm-clouds",
+      "name": "@anriku-ventures/webgpu-storm-clouds",
       "devDependencies": {
         "@shikijs/core": "4.6.0",
         "@shikijs/engine-javascript": "4.6.0",

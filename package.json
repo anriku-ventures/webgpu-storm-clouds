@@ -1,6 +1,6 @@
 {
-  "name": "@anriku/webgpu-storm-clouds",
-  "version": "1.0.1",
+  "name": "@anriku-ventures/webgpu-storm-clouds",
+  "version": "1.0.2",
   "private": true,
   "description": "How we use WebGPU and WGSL to draw the clouds and lightning on anriku.com.",
   "keywords": [
