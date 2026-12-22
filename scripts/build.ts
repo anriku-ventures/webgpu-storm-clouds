@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { cpSync, readFileSync } from 'node:fs';
 import { programs } from '../demo/programs.ts';
-import { buildStandaloneDemo } from './standalone.ts';
+import { buildDemo } from './standalone.ts';
 
 const license = readFileSync('LICENSE', 'utf8');
 const renderer = await Bun.build({
@@ -10,8 +10,9 @@ const renderer = await Bun.build({
 });
 if (renderer.outputs.length !== 1) throw new Error('Expected one renderer module');
 
-const standalone = await buildStandaloneDemo();
-await Bun.write('dist/index.html', standalone);
+const { index, standalone } = await buildDemo();
+cpSync('demo/icons', 'dist/icons', { recursive: true });
+await Bun.write('dist/index.html', index);
 await Bun.write('dist/clouds.html', standalone);
 await Bun.write('dist/clouds.js', renderer.outputs[0]!);
 await Bun.write('dist/LICENSE', license);
