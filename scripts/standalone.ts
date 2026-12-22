@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 
-export async function buildStandaloneDemo() {
+export async function buildDemo() {
   const demo = await Bun.build({
     entrypoints: ['demo/index.html'],
     target: 'browser',
+    external: ['./icons/*'],
     minify: true,
     metafile: true,
   });
@@ -34,7 +35,7 @@ export async function buildStandaloneDemo() {
 
   const styles = await css.text();
   const script = (await js.text()).replace(/<\/script/gi, '<\\/script');
-  return new HTMLRewriter()
+  const index = new HTMLRewriter()
     .on('link[rel=stylesheet]', {
       element(tag) {
         tag.replace(`<style>${styles}</style>`, { html: true });
@@ -47,11 +48,29 @@ export async function buildStandaloneDemo() {
     })
     .on('body', {
       element(tag) {
-        tag.setAttribute('data-standalone', '');
         tag.append(`<!--\n${[...notices].join('\n').replaceAll('-->', '--&gt;')}-->`, {
           html: true,
         });
       },
     })
     .transform(await html.text());
+
+  const icon = readFileSync('demo/icons/favicon.svg', 'base64');
+  const standalone = new HTMLRewriter()
+    .on('link[rel=icon], link[rel=apple-touch-icon], link[rel=manifest]', {
+      element(tag) {
+        if (tag.getAttribute('type') === 'image/svg+xml') {
+          tag.setAttribute('href', `data:image/svg+xml;base64,${icon}`);
+        } else {
+          tag.remove();
+        }
+      },
+    })
+    .on('body', {
+      element(tag) {
+        tag.setAttribute('data-standalone', '');
+      },
+    })
+    .transform(index);
+  return { index, standalone };
 }
